@@ -59,6 +59,8 @@ jobs:
           rm -f "$ZAYLO_KEYSTORE_PATH"
           cp app/build/outputs/apk/release/app-release.apk ../Zaylo-android.apk
           cp app/build/outputs/bundle/release/app-release.aab ../Zaylo-android.aab
+          # R8 deobfuscation file: upload it next to the bundle in Play Console so crash reports are readable
+          cp app/build/outputs/mapping/release/mapping.txt ../Zaylo-android-mapping.txt
       - name: Debug build (no upload key in the repository secrets yet)
         if: env.HAS_UPLOAD_KEY != 'true'
         working-directory: android
@@ -72,7 +74,7 @@ jobs:
       - name: Keep the Play bundle (private build artifact, not on the public release)
         if: env.HAS_UPLOAD_KEY == 'true'
         uses: actions/upload-artifact@v4
-        with: { name: play-bundle, path: Zaylo-android.aab, retention-days: 90 }
+        with: { name: play-bundle, path: "Zaylo-android.aab\nZaylo-android-mapping.txt", retention-days: 90 }
 
   apple:
     # iPhone and Mac share one macOS machine: GitHub's Mac runners are often scarce,
