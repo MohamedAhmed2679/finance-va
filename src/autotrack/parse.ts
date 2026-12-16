@@ -246,7 +246,7 @@ export function parseMessage(rawText: string, senderId: string | null | undefine
     if (!text) return base;
 
     // Never treat codes or marketing as money, whatever amounts they mention
-    if (has(text.normalize('NFKC').replace(/[\p{Cf}\u0640\u064B-\u065F\u0670]/gu, ''), RE.otp)) return { ...base, kind: 'otp' };
+    if (has(text.normalize('NFKC').replace(/\p{Cf}|\u0640|[\u064B-\u065F]|\u0670/gu, ''), RE.otp)) return { ...base, kind: 'otp' };
     const amounts = amountsIn(text);
     const debitWord = has(text, RE.debit), creditWord = has(text, RE.credit);
     if (has(text, RE.promo) && !(/\b(debited|credited|charged)\b|تم خصم|تم إيداع|تم ايداع/i.test(text))) return { ...base, kind: 'promo' };
