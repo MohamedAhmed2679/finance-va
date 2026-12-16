@@ -2,8 +2,8 @@
  * Banks and wallets whose SMS alerts AutoTrack reads. Everything else is ignored on the device.
  *
  * Sender IDs differ by carrier and change over time, so matching is by normalised name with
- * several spellings. Users can add a sender themselves (Settings → AutoTrack → Senders);
- * those are passed in as `extra`.
+ * several spellings. Users can add a sender themselves (Settings → AutoTrack → Senders), by name,
+ * short code or phone number; those are passed in as `extra`.
  *
  * NOTE: these spellings are based on publicly known brand names, not on a verified list of the
  * exact sender IDs each bank uses. Unknown senders are never auto-added (classify.ts).
@@ -41,9 +41,27 @@ const KNOWN: { id: string; name: string; kind: SenderKind; match: string[] }[] =
 
 const norm = (s: string) => String(s ?? '').toLowerCase().replace(/[\s_.]/g, '').replace(/[أإآ]/g, 'ا');
 
+const digitsOf = (s: string) => String(s ?? '').replace(/\D/g, '');
+/** "+20 100 123 4567", "01001234567", "+1 (650) 555-0100": an ordinary phone number, not a short code or a name. */
+export const isPhoneNumber = (s: string | null | undefined) => /^\+?[\d\s().-]+$/.test(String(s ?? '').trim()) && digitsOf(s ?? '').length >= 6;
+/** The same number written two ways: compare the last 9 digits (exact match when either is shorter than 8). */
+export function samePhoneNumber(a: string, b: string): boolean {
+    const x = digitsOf(a), y = digitsOf(b);
+    if (x.length < 6 || y.length < 6) return false;
+    if (x.length < 8 || y.length < 8) return x === y;
+    const n = Math.min(9, x.length, y.length);
+    return x.slice(-n) === y.slice(-n);
+}
+
 export function lookupSender(senderId: string | null | undefined, extra: SenderInfo[] = []): SenderInfo | null {
+    // An ordinary phone number is a person, not a bank, unless the user added that number as a sender
+    // themselves (some banks and wallets text from a full number).
+    if (isPhoneNumber(senderId)) {
+        const e = extra.find(x => isPhoneNumber(x.id) && samePhoneNumber(x.id, senderId!));
+        return e ? { ...e, custom: true } : null;
+    }
     const s = norm(senderId ?? '');
-    if (!s || /^\+?\d{6,}$/.test(s)) return null; // ordinary phone numbers are people, not banks
+    if (!s) return null;
     for (const e of extra) if (norm(e.id) === s || norm(e.name) === s) return { ...e, custom: true };
     for (const k of KNOWN) if (k.match.some(m => norm(m) === s)) return { id: k.id, name: k.name, kind: k.kind, currency: 'EGP' };
     // "CIB-Alerts", "NBE_SMS", "QNBAA"… → prefix match on the longer names only

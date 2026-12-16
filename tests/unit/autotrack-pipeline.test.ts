@@ -137,3 +137,15 @@ describe('Arabic', () => {
         expect(r.classification.target).toBe('expense');
     });
 });
+
+describe('a reviewer testing from an ordinary phone', () => {
+    it('a test alert from a phone number the user added is read and waits for review', async () => {
+        const r = await stored('Purchase of USD 25.00 at Starbucks with card ending 1234.', '+16505550100', { customSenders: ['+1 650 555 0100'] });
+        expect(r.draft).toMatchObject({ amount: 25, currency: 'USD', counterparty: 'Starbucks' });
+        expect(r.autoEligible).toBe(false);
+    });
+    it('a one-time code from that number is still not stored', async () => {
+        const r = await run('Your verification code is 482913. Do not share it.', '+16505550100', { customSenders: ['+16505550100'] });
+        expect(r.outcome).toBe('not_financial');
+    });
+});

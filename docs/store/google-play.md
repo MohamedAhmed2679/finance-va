@@ -60,11 +60,36 @@ to review. Without SMS access the user must retype every alert by hand.
   than the AI provider under the optional consent above.
 - The user can turn AutoTrack off in Settings at any time, which stops all reading.
 
-**Demo video for the declaration:** record the flow Settings → AutoTrack → disclosure screen →
-Allow → a bank SMS arriving → the draft appearing in the AutoTrack inbox.
+**Instructions for review (paste into the form, 476 of 500 characters):**
+```
+Sign in with the App access account. On Home tap Set up AutoTrack (or Transactions > AutoTrack). Step 1: in 'Not listed?' type the phone number you will text from, e.g. +1 650 555 0100, tap Next. Step 2: Ask me first, Next. Step 3: read the disclosure, tap Turn on AutoTrack, Allow SMS. From that number text: Purchase of USD 25.00 at Starbucks with card ending 1234. It shows in AutoTrack > Needs Review as a USD 25 Starbucks expense; tap Review & confirm. Video: link below.
+```
+Why it was rejected on Dec 16, 2026 ("Unable to verify core functionality"): a reviewer can only
+text the test phone from an ordinary phone number, and builds up to 1.6.48 ignored every phone
+number, even one typed in as a sender, so nothing ever appeared. From this change a number the user
+adds is kept; every other number is still ignored. The old instructions also told the reviewer to
+text "from that sender", which they can't do for a bank name.
+
+**Demo video (unlisted YouTube link in the form's video field), about 90 seconds, one take on a real phone:**
+1. 0:00 Open Zaylo, signed in to the review account. Home shows the "Log spending from your bank texts" card.
+2. 0:10 Tap Set up AutoTrack. Step 1: pick CIB, then type the second phone's number under "Not listed?". Next.
+3. 0:25 Step 2: Ask me first. Next.
+4. 0:30 Step 3: pause on the three disclosure lines, tap Turn on AutoTrack, Android's SMS prompt, Allow.
+5. 0:45 From a second phone, text "Purchase of USD 25.00 at Starbucks with card ending 1234."
+6. 0:55 The draft appears in AutoTrack → Needs Review. Tap Review & confirm, then Confirm; it shows under Expenses.
+7. 1:10 Text "Your verification code is 482913" from the same phone: nothing appears (codes are never stored).
+8. 1:20 Settings → AutoTrack → Turn off.
+Use the screen recorder with touches shown; no real bank messages or numbers on screen.
 
 **Risk:** Google reviews this declaration by hand and can refuse it. If it is refused, the fallback
 is a build without the two permissions; paste, share-to-Zaylo and forwarding keep working.
+
+## Store listing: make AutoTrack visible
+
+Google checks that the SMS feature is promoted in the listing. Suggested changes:
+- **Short description (79/80):** `Log spending from bank SMS, track bills and budgets, alone or with your family.`
+- **Full description:** move the AutoTrack bullet to the first line under the opening paragraph.
+- **Screenshots:** add one of AutoTrack → Needs Review with a confirmed bank alert as screenshot 2.
 
 ## Data safety form
 

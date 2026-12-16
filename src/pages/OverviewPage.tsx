@@ -10,6 +10,7 @@ import { formatMoney, getCategoryInfo, getActiveCycleDates } from '../constants'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, CartesianGrid } from 'recharts';
 import { TrendingUp, TrendingDown, Plus } from 'lucide-react';
 import HealthCard from '../components/HealthCard';
+import AutoTrackHomePrompt from '../components/AutoTrackHomePrompt';
 import { convertAmountSync, preloadRates } from '../services/exchangeRates';
 import CurrencyDisplay from '../components/CurrencyDisplay';
 import CategoryIcon from '../components/CategoryIcon';
@@ -151,6 +152,8 @@ export default function OverviewPage({ onNavigate, onAddExpense }: OverviewProps
                     </div>
                 )}
             </motion.section>
+
+            <AutoTrackHomePrompt onOpen={() => onNavigate('autotrack')} />
 
             {/* Upcoming bills */}
             {upcomingBills.length > 0 && (

@@ -110,8 +110,8 @@ export default function AutoTrackSetup({ onDone, onCancel }: { onDone: () => voi
                         ))}
                         {!showAll && <button type="button" className="category-chip" onClick={() => setShowAll(true)}>{tx('More…')}</button>}
                     </div>
-                    <label className="form-label" htmlFor="at-other" style={{ marginTop: 14 }}>{tx('Not listed? Type the sender name exactly as it shows in Messages')}</label>
-                    <input id="at-other" className="form-input" dir="ltr" value={other} onChange={e => setOther(e.target.value)} placeholder="e.g. MyBank" />
+                    <label className="form-label" htmlFor="at-other" style={{ marginTop: 14 }}>{tx('Not listed? Type the sender name or number exactly as it shows in Messages')}</label>
+                    <input id="at-other" className="form-input" dir="ltr" value={other} onChange={e => setOther(e.target.value)} placeholder={tx('e.g. MyBank, 12345 or +1 650 555 0100')} />
                     <div className="at-setup-actions">
                         {onCancel && <button type="button" className="btn btn-ghost" onClick={onCancel}>{tx('Not now')}</button>}
                         <button type="button" className="btn btn-primary" onClick={() => setStep(2)}>{tx('Next')}</button>

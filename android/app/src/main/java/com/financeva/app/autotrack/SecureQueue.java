@@ -108,11 +108,30 @@ public final class SecureQueue {
     // ── which senders to keep (normalised like the app: lower case, no spaces, dots or underscores)
     public static String norm(String s) { return s == null ? "" : s.toLowerCase().replaceAll("[\\s_.]", ""); }
 
+    static String digits(String s) { return s == null ? "" : s.replaceAll("[^0-9]", ""); }
+
+    /** "+201001234567", "+1(650)555-0100": an ordinary phone number, not a short code or a name. Same rule as the app. */
+    static boolean isPhoneNumber(String s) { return s != null && s.trim().matches("^\\+?[0-9\\s().-]+$") && digits(s).length() >= 6; }
+
+    /** The same number written two ways: compare the last 9 digits (exact when either is shorter than 8). */
+    static boolean samePhoneNumber(String a, String b) {
+        String x = digits(a), y = digits(b);
+        if (x.length() < 6 || y.length() < 6) return false;
+        if (x.length() < 8 || y.length() < 8) return x.equals(y);
+        int n = Math.min(9, Math.min(x.length(), y.length()));
+        return x.substring(x.length() - n).equals(y.substring(y.length() - n));
+    }
+
     public static Set<String> senders(Context ctx) { return new HashSet<>(prefs(ctx).getStringSet("senders", new HashSet<>())); }
 
     public static boolean isFinancialSender(Context ctx, String sender) {
         String s = norm(sender);
-        if (s.isEmpty() || s.matches("^\\+?\\d{6,}$")) return false;   // a phone number is a person
+        if (s.isEmpty()) return false;
+        if (isPhoneNumber(s)) {
+            // a phone number is a person, unless the user added that very number as a sender
+            for (String m : senders(ctx)) if (isPhoneNumber(m) && samePhoneNumber(m, s)) return true;
+            return false;
+        }
         for (String m : senders(ctx)) {
             if (m.isEmpty()) continue;
             if (s.equals(m)) return true;

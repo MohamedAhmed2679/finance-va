@@ -39,6 +39,14 @@ describe('senders', () => {
     it('a phone number is a person, never a bank', () => expect(lookupSender('+201001234567')).toBeNull());
     it('unknown names are not guessed', () => expect(lookupSender('PIZZAHUT')).toBeNull());
     it('a sender the user added is recognised', () => expect(lookupSender('MyBank', [{ id: 'MyBank', name: 'My Bank', kind: 'bank', currency: 'EGP' }])?.custom).toBe(true));
+    it('a phone number the user added is recognised, however it is written', () => {
+        const extra = [{ id: '+1 650-555-0100', name: '+1 650-555-0100', kind: 'bank' as const, currency: 'EGP' }];
+        expect(lookupSender('+16505550100', extra)?.custom).toBe(true);
+        expect(lookupSender('6505550100', extra)?.custom).toBe(true);
+        expect(lookupSender('+16505550199', extra)).toBeNull();
+    });
+    it('a short code the user added is recognised', () => expect(lookupSender('12345', [{ id: '12345', name: '12345', kind: 'bank', currency: 'EGP' }])?.custom).toBe(true));
+    it('other phone numbers stay ignored', () => expect(lookupSender('+201001234567', [{ id: 'CIB', name: 'CIB', kind: 'bank', currency: 'EGP' }])).toBeNull());
 });
 
 describe('spending → Expenses', () => {

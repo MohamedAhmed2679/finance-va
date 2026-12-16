@@ -322,8 +322,8 @@ function SenderEditor({ value, onChange }: { value: string[]; onChange: (v: stri
         <div>
             {value.length > 0 && <ul className="at-rows">{value.map(s => <li key={s}><span dir="ltr">{s}</span><button className="btn btn-ghost btn-icon" aria-label={`${tx('Remove')} ${s}`} onClick={() => onChange(value.filter(x => x !== s))}><Trash2 size={15} /></button></li>)}</ul>}
             <div style={{ display: 'flex', gap: 8 }}>
-                <label className="sr-only" htmlFor="at-sender-add">{tx('Add a sender name')}</label>
-                <input id="at-sender-add" className="form-input" dir="ltr" placeholder={tx('Sender name as shown in Messages')} value={v} onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
+                <label className="sr-only" htmlFor="at-sender-add">{tx('Add a sender name or number')}</label>
+                <input id="at-sender-add" className="form-input" dir="ltr" placeholder={tx('Sender name or number as shown in Messages')} value={v} onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
                 <button className="btn btn-secondary btn-sm" onClick={add} disabled={v.trim().length < 2}>{tx('Add')}</button>
             </div>
         </div>
