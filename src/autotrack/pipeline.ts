@@ -8,8 +8,8 @@
  *     → store     (one autotrack_items row; structured fields + a redacted excerpt, never the whole SMS)
  *     → post      (only Confirm, or auto-add when the user chose it and every rule passes)
  *
- * Messages that aren't transactions (personal texts, codes, adverts, balance notices) stop at
- * parse and are not stored anywhere.
+ * Non-transaction messages do not become synced drafts. Android filters recognised verification
+ * texts before its queue or import bridge; other eligible alerts may wait locally for parsing.
  */
 import { parseMessage, type ParsedMessage } from './parse';
 import { classify, type Classification, type ClassifyContext } from './classify';

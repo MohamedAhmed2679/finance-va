@@ -420,7 +420,7 @@ function PasteSheet({ initial, fromLink, onClose, onDone }: { initial: string; f
         <div className="modal-overlay" onClick={e => { if (e.target === e.currentTarget && !busy) onClose(); }}>
             <Dialog labelledBy="at-paste-title" onClose={() => { if (!busy) onClose(); }} style={{ maxWidth: 480 }}>
                 <div className="modal-header"><h2 className="modal-title" id="at-paste-title">{fromLink ? tx('Add this message?') : tx('Paste a bank or wallet message')}</h2></div>
-                <p className="at-note">{tx('Read on this device. Only the transaction details and a short masked excerpt are saved, never the whole message. Security codes are never kept.')}</p>
+                <p className="at-note">{tx('Processed on this device. Eligible alerts may wait in an encrypted queue; recognised verification texts are discarded before queueing. Only transaction details and a short masked excerpt sync to Zaylo.')}</p>
                 {fromLink && <p className="at-note">{tx('Messages opened from a link always go to Needs Review.')}</p>}
                 <div className="form-group"><label className="form-label" htmlFor="at-text">{tx('Message')}</label>
                     <textarea id="at-text" className="form-input" rows={5} dir="auto" value={text} onChange={e => setText(e.target.value)} data-autofocus /></div>

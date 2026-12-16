@@ -137,7 +137,7 @@ const has = (t: string, re: RegExp) => re.test(t);
 // ─────────────────────────────────────────────────────────────── vocabulary
 
 const RE = {
-    otp: /\b(otp|one[- ]time|verification code|passcode|pin code|activation code)\b|كود التفعيل|رمز التحقق|كلمة المرور لمرة واحدة|الرقم السري المؤقت|كود التحقق|لا تشارك|do not share|don't share/i,
+    otp: /\b(?:otp|one[\s\p{Pd}]*time|(?:verification|security|pin|activation|authentication|login|log[\s\p{Pd}]+in|sign[\s\p{Pd}]+in)[\s\p{Pd}]+code|pass[\s\p{Pd}]*code|do\s+not\s+share|don['’]t\s+share)\b|\byour\s+code(?:\s+is)?[\s:#=-]*\d{3,10}(?!\d)|(?:كود|رمز)\s+(?:التفعيل|التحقق|الأمان|الامان|الدخول)|كلمة\s+المرور\s+لمرة\s+واحدة|الرقم\s+السري\s+المؤقت|لا\s+تشارك/iu,
     promo: /\b(offer|discount|promo|win|congratulations|enjoy|limited time|apply now|pre-?approved|cashback up to|instalments? starting)\b|عرض|خصم يصل|خصومات|اشترك الآن|استمتع|فرصة|مبروك|قسط يبدأ|احصل على/i,
     declined: /\b(declined|rejected|unsuccessful|failed|was not completed|insufficient funds|could not be processed)\b|مرفوض|رفض|لم تتم|فشل|غير ناجح|رصيد غير كاف/i,
     pending: /\b(pending|on hold|authori[sz]ation hold|being processed|under process)\b|قيد التنفيذ|معلق|جاري التنفيذ|تحت التنفيذ/i,
@@ -246,7 +246,7 @@ export function parseMessage(rawText: string, senderId: string | null | undefine
     if (!text) return base;
 
     // Never treat codes or marketing as money, whatever amounts they mention
-    if (has(text, RE.otp)) return { ...base, kind: 'otp' };
+    if (has(text.normalize('NFKC').replace(/[\p{Cf}\u0640\u064B-\u065F\u0670]/gu, ''), RE.otp)) return { ...base, kind: 'otp' };
     const amounts = amountsIn(text);
     const debitWord = has(text, RE.debit), creditWord = has(text, RE.credit);
     if (has(text, RE.promo) && !(/\b(debited|credited|charged)\b|تم خصم|تم إيداع|تم ايداع/i.test(text))) return { ...base, kind: 'promo' };

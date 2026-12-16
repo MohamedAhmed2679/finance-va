@@ -1,7 +1,7 @@
 /**
  * The only piece of an SMS AutoTrack ever keeps: a short excerpt with numbers that could identify
  * accounts, cards, phones or codes masked. Amounts stay readable so the user can recognise the alert.
- * Codes (OTP/PIN) never get this far: those messages are dropped before anything is stored.
+ * Recognised code messages are excluded from transaction drafts by the parser.
  */
 import { normaliseText } from './parse';
 

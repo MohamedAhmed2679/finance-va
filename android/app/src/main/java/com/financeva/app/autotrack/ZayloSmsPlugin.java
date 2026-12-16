@@ -143,8 +143,6 @@ public class ZayloSmsPlugin extends Plugin {
         Set<String> senders = new HashSet<>();
         JSArray list = call.getArray("senders", new JSArray());
         for (int i = 0; i < list.length(); i++) senders.add(SecureQueue.norm(list.optString(i)));
-        Set<String> saved = SecureQueue.senders(getContext());
-        prefs().edit().putStringSet("senders", senders).apply();   // so the shared filter uses exactly this list
         JSArray out = new JSArray();
         Context ctx = getContext();
         try (Cursor c = ctx.getContentResolver().query(Telephony.Sms.Inbox.CONTENT_URI,
@@ -153,19 +151,19 @@ public class ZayloSmsPlugin extends Plugin {
                 new String[] { String.valueOf(from), String.valueOf(to) }, Telephony.Sms.DATE + " ASC")) {
             while (c != null && c.moveToNext() && out.length() < 2000) {
                 String addr = c.getString(1);
-                if (!SecureQueue.isFinancialSender(ctx, addr)) continue;      // personal messages are skipped unread
+                if (!SecureQueue.isFinancialSender(addr, senders)) continue;
+                String body = c.getString(2);
+                if (SmsContentGate.shouldDrop(body)) continue;
                 JSObject m = new JSObject();
                 m.put("id", "h" + c.getLong(0));
                 m.put("sender", addr);
-                m.put("body", c.getString(2));
+                m.put("body", body);
                 m.put("receivedAt", iso(c.getLong(3)));
                 out.put(m);
             }
         } catch (Exception e) {
             call.reject("Couldn't read past messages.");
             return;
-        } finally {
-            if (!saved.isEmpty()) prefs().edit().putStringSet("senders", saved).apply();
         }
         JSObject r = new JSObject(); r.put("messages", out); call.resolve(r);
     }

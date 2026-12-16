@@ -149,3 +149,13 @@ describe('a reviewer testing from an ordinary phone', () => {
         expect(r.outcome).toBe('not_financial');
     });
 });
+
+describe('verification-code privacy fallback for manually supplied text', () => {
+    it.each([
+        'Security code: 482913 for a USD 25.00 purchase.',
+        'Your one‑time passcode is 482913.',
+        'رَمْزُ التّحَقّق ٤٨٢٩١٣ لشراء بقيمة ١٢٣ جنيه',
+    ])('drops %s instead of creating a draft', async (text) => {
+        expect(await run(text)).toMatchObject({ outcome: 'not_financial', why: 'Security code: not stored.' });
+    });
+});

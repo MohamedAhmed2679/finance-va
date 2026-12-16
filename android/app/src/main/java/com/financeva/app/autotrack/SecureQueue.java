@@ -71,8 +71,11 @@ public final class SecureQueue {
             long now = System.currentTimeMillis();
             for (int i = 0; i < all.length(); i++) {
                 JSONObject o = all.getJSONObject(i);
-                if (now - o.optLong("receivedAtMs", now) <= MAX_AGE_MS) fresh.put(o);
+                if (now - o.optLong("receivedAtMs", now) <= MAX_AGE_MS
+                        && !SmsContentGate.shouldDrop(o.optString("body", null))) fresh.put(o);
             }
+            // Purge expired items and recognised verification texts queued by older builds.
+            if (fresh.length() != all.length()) write(ctx, fresh);
             return fresh;
         } catch (Exception e) {
             // unreadable (e.g. the key was reset): drop it rather than keep data we can't protect
@@ -89,6 +92,7 @@ public final class SecureQueue {
     }
 
     public static synchronized void add(Context ctx, JSONObject item) {
+        if (SmsContentGate.shouldDrop(item.optString("body", null))) return;
         JSONArray a = read(ctx);
         String id = item.optString("id");
         for (int i = 0; i < a.length(); i++) if (id.equals(a.optJSONObject(i).optString("id"))) return; // same message twice
@@ -125,14 +129,18 @@ public final class SecureQueue {
     public static Set<String> senders(Context ctx) { return new HashSet<>(prefs(ctx).getStringSet("senders", new HashSet<>())); }
 
     public static boolean isFinancialSender(Context ctx, String sender) {
+        return isFinancialSender(sender, senders(ctx));
+    }
+
+    static boolean isFinancialSender(String sender, Set<String> selectedSenders) {
         String s = norm(sender);
         if (s.isEmpty()) return false;
         if (isPhoneNumber(s)) {
             // a phone number is a person, unless the user added that very number as a sender
-            for (String m : senders(ctx)) if (isPhoneNumber(m) && samePhoneNumber(m, s)) return true;
+            for (String m : selectedSenders) if (isPhoneNumber(m) && samePhoneNumber(m, s)) return true;
             return false;
         }
-        for (String m : senders(ctx)) {
+        for (String m : selectedSenders) {
             if (m.isEmpty()) continue;
             if (s.equals(m)) return true;
             if (m.length() >= 3 && s.startsWith(m) && s.length() - m.length() <= 8) return true;

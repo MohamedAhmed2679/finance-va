@@ -93,7 +93,7 @@ export const ARTICLES: Article[] = [
                 'In AutoTrack settings you can switch to adding recognised alerts automatically, and you can delete everything AutoTrack imported.',
             ],
             notes: [
-                'Security codes (OTP) are never read, kept or sent anywhere.',
+                'AutoTrack checks eligible texts on the device and discards recognised verification texts before queueing or import.',
                 'A record marked pending comes from an alert that says the payment is not final yet. It is not counted as completed until you confirm it.',
                 'Alerts are read on your device. The optional AI reading for unfamiliar formats is a separate switch and is off by default.',
             ],
