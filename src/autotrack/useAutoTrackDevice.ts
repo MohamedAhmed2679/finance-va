@@ -13,6 +13,8 @@ import { useStore } from '../store/useStore';
 import { ZayloSms, platform } from './native';
 import { drainAndroid } from './runner';
 
+export const AUTOTRACK_ITEMS_CHANGED = 'zaylo:autotrack-items-changed';
+
 let pendingImport: string | null = null;
 /** The AutoTrack page takes a waiting import (shared text) when it opens. */
 export function takePendingImport() { const t = pendingImport; pendingImport = null; return t; }
@@ -34,6 +36,10 @@ export function useAutoTrackDevice(navigate: (to: string) => void) {
         const drain = async () => {
             const results = await drainAndroid().catch(() => []);
             if (!alive || !results.length) return;
+            // The review list may already be open when the native receiver drains.
+            if (results.some(r => r.outcome === 'stored' || r.outcome === 'auto_added' || r.outcome === 'queued')) {
+                window.dispatchEvent(new Event(AUTOTRACK_ITEMS_CHANGED));
+            }
             const added = results.filter(r => r.outcome === 'auto_added').length;
             const review = results.filter(r => r.outcome === 'stored' && r.draft?.status === 'needs_review').length;
             if (added || review) {

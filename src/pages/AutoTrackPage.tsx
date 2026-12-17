@@ -2,14 +2,14 @@
  * AutoTrack: bank and wallet alerts turned into records, with the user in control.
  * Needs Review · Added · Ignored · Transfers, plus Paste Message.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, ClipboardPaste, RotateCcw, CheckCheck, Link2, Check, EyeOff, Settings2, Repeat } from 'lucide-react';
 import { tx } from '../i18n/translations';
 import { useStore } from '../store/useStore';
 import { CATEGORIES, formatCurrency } from '../constants';
 import Dialog from '../components/Dialog';
-import { takePendingImport } from '../autotrack/useAutoTrackDevice';
+import { AUTOTRACK_ITEMS_CHANGED, takePendingImport } from '../autotrack/useAutoTrackDevice';
 import AutoTrackSetup from '../components/AutoTrackSetup';
 import { isSetUp } from '../autotrack/setup';
 import {
@@ -41,17 +41,29 @@ export default function AutoTrackPage({ onOpenSettings }: { onOpenSettings?: () 
     const [busyId, setBusyId] = useState('');
     const [bulk, setBulk] = useState(false);
 
+    const refreshVersion = useRef(0);
     const refresh = useCallback(async () => {
+        const version = ++refreshVersion.current;
         try {
             await flushOutbox().catch(() => 0);
             const [it, acc, tr] = await Promise.all([loadItems(), loadAccounts(), activeWorkspaceId ? loadTransfers(activeWorkspaceId) : Promise.resolve([])]);
+            if (version !== refreshVersion.current) return;
             setItems(it); setAccounts(acc); setTransfers(tr); setError('');
         } catch (e) {
+            if (version !== refreshVersion.current) return;
             setItems(i => i ?? []);
             setError(/relation .*autotrack|does not exist|schema cache/i.test((e as Error).message) ? tx('AutoTrack needs the latest database update before it can be used.') : (e as Error).message);
         }
     }, [activeWorkspaceId]);
-    useEffect(() => { refresh(); }, [refresh]);
+    useEffect(() => {
+        const reload = () => { void refresh(); };
+        window.addEventListener(AUTOTRACK_ITEMS_CHANGED, reload);
+        reload();
+        return () => {
+            window.removeEventListener(AUTOTRACK_ITEMS_CHANGED, reload);
+            refreshVersion.current += 1;
+        };
+    }, [refresh]);
 
     // An import link (iPhone Shortcut) or a shared message opens Paste with the text filled in
     useEffect(() => {
