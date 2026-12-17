@@ -189,7 +189,7 @@ function ExplainDialog({ kind, onCancel, onAgree }: { kind: 'enable' | 'ai'; onC
         ['What Zaylo accesses', 'New text messages as they arrive on this phone. Only messages from banks and wallets are kept for processing; everything else is dropped on the phone straight away. Your past messages are not read unless you separately choose to import them.'],
         ['Why', 'To add your purchases, income and transfers without typing them.'],
         ['Where it\'s processed', 'On this phone. Zaylo AI is not used unless you turn that on separately.'],
-        ['What is kept', 'The transaction details (amount, currency, merchant, last digits of the account, time) and a short masked excerpt, stored in your Zaylo account. Never whole messages, never security codes.'],
+        ['What is kept', 'Eligible incoming alerts may wait in an encrypted queue on this phone. Recognised verification texts are dropped before queueing. Only transaction details and a short masked excerpt sync to your Zaylo account.'],
         ['Your control', 'Review first is the default. Pause or turn off any time; turning off stops all reading. Records already added stay unless you delete them.'],
     ] : [
         ['What is sent', 'Only bank or wallet alerts Zaylo can\'t read itself, with phone, card and reference numbers masked. Never security codes or personal messages.'],

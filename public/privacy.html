@@ -18,7 +18,7 @@ p,li{color:var(--ink2)}a{color:var(--note)}.meta{font-size:14px;color:var(--ink2
 <h2>Text messages (AutoTrack on Android)</h2>
 <p>AutoTrack is optional and off until you set it up. When you turn it on, the Android app asks for permission to read and receive text messages (SMS) after a screen that explains why. It uses that permission only to find transaction alerts from banks and mobile wallets (purchases, withdrawals, deposits and bill payments) and turn them into draft expenses or income for you to review.</p>
 <ul><li>Messages from other senders are ignored on the phone and never stored or sent anywhere.</li>
-<li>One-time passwords and security codes are never read into the app, stored or sent.</li>
+<li>AutoTrack inspects eligible message bodies on the device and discards recognised verification texts before queueing or import. Other eligible incoming alerts may wait in an encrypted, app-private queue until processed.</li>
 <li>A bank alert is stored in your Zaylo account only as the draft record you see, so it can sync to your other devices. It is sent to the AI provider only if you also turn on AutoTrack AI reading, with account numbers masked.</li>
 <li>Text messages are not used for advertising, not sold and not shared with anyone else.</li>
 <li>Turn AutoTrack off in Settings, or remove the SMS permission in Android settings, to stop all reading. Deleting your account deletes the drafts.</li></ul>

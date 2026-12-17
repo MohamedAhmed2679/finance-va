@@ -21,8 +21,8 @@ import java.util.Map;
 
 /**
  * Receives NEW text messages (RECEIVE_SMS). Only messages from bank / wallet senders the user's
- * Zaylo knows are kept (encrypted) for processing; everything else is ignored on the spot and never
- * stored. Does nothing unless AutoTrack is turned on and not paused.
+ * Zaylo knows are considered. Recognised verification texts are dropped before queueing.
+ * Does nothing unless AutoTrack is turned on and not paused.
  */
 public class SmsReceiver extends BroadcastReceiver {
     static final String CHANNEL = "zaylo_autotrack";
@@ -51,11 +51,14 @@ public class SmsReceiver extends BroadcastReceiver {
 
         int kept = 0;
         for (Map.Entry<String, StringBuilder> e : bodies.entrySet()) {
+            // Classify the assembled SMS, not its individual parts.
+            String body = e.getValue().toString();
+            if (SmsContentGate.shouldDrop(body)) continue;
             try {
                 JSONObject o = new JSONObject();
-                o.put("id", sha256(e.getKey() + "|" + ts + "|" + e.getValue()));
+                o.put("id", sha256(e.getKey() + "|" + ts + "|" + body));
                 o.put("sender", e.getKey());
-                o.put("body", e.getValue().toString());
+                o.put("body", body);
                 o.put("receivedAtMs", ts);
                 SecureQueue.add(ctx, o);
                 kept++;

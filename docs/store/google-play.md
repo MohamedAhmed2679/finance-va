@@ -50,12 +50,13 @@ to review. Without SMS access the user must retype every alert by hand.
 **How the access is limited:**
 - Requested only when the user turns AutoTrack on, after an in-app disclosure screen that states
   what is read and why. The rest of the app works if the user declines.
-- Only messages from senders recognised as banks or wallets (or senders the user adds) are kept.
-  Other messages are ignored and never stored.
-- One-time passwords and security codes are never read into the app, stored or sent anywhere.
-- Messages are processed on the device. Message text is sent to Zaylo's servers only as the draft
-  record the user sees. Optional "AI reading" of an unrecognised bank alert is a separate switch
-  with its own consent; account numbers are masked before sending.
+- Android checks the sender first. Only bodies from eligible or user-selected senders are
+  inspected for automatic capture or a user-requested history import. On-device filtering
+  discards recognised verification texts before they can be queued or handed to AutoTrack.
+- Other eligible incoming alerts can wait in an encrypted, app-private on-device queue until
+  processed. History import is separately initiated and does not use the incoming queue.
+  A synced draft contains transaction fields and a short masked excerpt. Optional AI reading
+  of an eligible unrecognised alert requires separate consent and masks sensitive identifiers.
 - SMS data is not used for advertising, is not sold, and is not shared with third parties other
   than the AI provider under the optional consent above.
 - The user can turn AutoTrack off in Settings at any time, which stops all reading.
@@ -64,11 +65,10 @@ to review. Without SMS access the user must retype every alert by hand.
 ```
 Sign in with the App access account. On Home tap Set up AutoTrack (or Transactions > AutoTrack). Step 1: in 'Not listed?' type the phone number you will text from, e.g. +1 650 555 0100, tap Next. Step 2: Ask me first, Next. Step 3: read the disclosure, tap Turn on AutoTrack, Allow SMS. From that number text: Purchase of USD 25.00 at Starbucks with card ending 1234. It shows in AutoTrack > Needs Review as a USD 25 Starbucks expense; tap Review & confirm. Video: link below.
 ```
-Why it was rejected on Dec 16, 2026 ("Unable to verify core functionality"): a reviewer can only
-text the test phone from an ordinary phone number, and builds up to 1.6.48 ignored every phone
-number, even one typed in as a sender, so nothing ever appeared. From this change a number the user
-adds is kept; every other number is still ignored. The old instructions also told the reviewer to
-text "from that sender", which they can't do for a bank name.
+Google’s stated finding on Dec 16, 2026 was “Unable to verify core functionality.”
+One reproducibility issue in build 1048 (1.6.48) was that it ignored ordinary phone numbers,
+even ones entered by the reviewer. The replacement allows a reviewer-selected number while
+still skipping unselected numbers. Record and verify the instructions against the exact signed bundle.
 
 **Demo video (unlisted YouTube link in the form's video field), about 90 seconds, one take on a real phone:**
 1. 0:00 Open Zaylo, signed in to the review account. Home shows the "Log spending from your bank texts" card.
@@ -77,9 +77,37 @@ text "from that sender", which they can't do for a bank name.
 4. 0:30 Step 3: pause on the three disclosure lines, tap Turn on AutoTrack, Android's SMS prompt, Allow.
 5. 0:45 From a second phone, text "Purchase of USD 25.00 at Starbucks with card ending 1234."
 6. 0:55 The draft appears in AutoTrack → Needs Review. Tap Review & confirm, then Confirm; it shows under Expenses.
-7. 1:10 Text "Your verification code is 482913" from the same phone: nothing appears (codes are never stored).
+7. 1:10 Text "Your verification code is 482913" from the same phone. No new item should appear.
+   This checks the visible result only; validate queue and history behavior separately.
 8. 1:20 Settings → AutoTrack → Turn off.
 Use the screen recorder with touches shown; no real bank messages or numbers on screen.
+
+### Production preflight (do not submit build 1048 again)
+
+1. Run the Android build for this exact revision with the existing Play upload key. Keep
+   the matching AAB and R8 mapping. The version code must exceed the highest code already
+   uploaded, not just 1048. Check package, signer and version against Play Console.
+2. On an internal test build using two phones and a review account, grant AutoTrack but
+   leave optional AI off. With Zaylo stopped in the background (not Android Force stop),
+   send a synthetic purchase and code from the added sender, and a purchase from an
+   unselected sender. Only the eligible purchase should be pending. With the app open,
+   confirm the purchase once. Repeat via the separately permitted history import; the code
+   must not cross the native bridge. Exercise denial, pause/off, and a multipart code.
+3. Inspect the **new** bundle in Play’s App bundle explorer. Check the DEX optimization,
+   shrinking and obfuscation percentages (Play’s applicable threshold is 25%) rather than
+   assuming that enabling R8 clears the 2% result for 1048. Keep the corresponding mapping
+   with the release and check crash deobfuscation.
+4. Smoke-test the minified build on Android 14 and 15/16, with gesture and three-button
+   navigation, a cutout/landscape, and keyboard open. Check sign-in, AutoTrack setup,
+   review/confirm, dialogs and bottom actions for obscured controls or bridge failures.
+5. Replace the old AAB in both intended drafts (or save the Open testing draft for later).
+   Confirm App access, SMS declaration, Data safety, privacy and account-deletion links
+   against the signed build, and review country/region changes independently. The Android
+   wrapper loads https://zaylo.cc; verify it opens the real app, and verify /privacy and
+   /delete-account return the intended public pages while signed out. A parking page or
+   404 blocks the release even if the Android artifact builds. The
+   screenshots show Managed publishing off and a full Production rollout queued; don’t
+   send that group of changes until you want it eligible to go live on approval.
 
 **Risk:** Google reviews this declaration by hand and can refuse it. If it is refused, the fallback
 is a build without the two permissions; paste, share-to-Zaylo and forwarding keep working.

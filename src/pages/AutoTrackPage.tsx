@@ -2,14 +2,14 @@
  * AutoTrack: bank and wallet alerts turned into records, with the user in control.
  * Needs Review · Added · Ignored · Transfers, plus Paste Message.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight, ClipboardPaste, RotateCcw, CheckCheck, Link2, Check, EyeOff, Settings2, Repeat } from 'lucide-react';
 import { tx } from '../i18n/translations';
 import { useStore } from '../store/useStore';
 import { CATEGORIES, formatCurrency } from '../constants';
 import Dialog from '../components/Dialog';
-import { takePendingImport } from '../autotrack/useAutoTrackDevice';
+import { AUTOTRACK_ITEMS_CHANGED, takePendingImport } from '../autotrack/useAutoTrackDevice';
 import AutoTrackSetup from '../components/AutoTrackSetup';
 import { isSetUp } from '../autotrack/setup';
 import {
@@ -41,17 +41,29 @@ export default function AutoTrackPage({ onOpenSettings }: { onOpenSettings?: () 
     const [busyId, setBusyId] = useState('');
     const [bulk, setBulk] = useState(false);
 
+    const refreshVersion = useRef(0);
     const refresh = useCallback(async () => {
+        const version = ++refreshVersion.current;
         try {
             await flushOutbox().catch(() => 0);
             const [it, acc, tr] = await Promise.all([loadItems(), loadAccounts(), activeWorkspaceId ? loadTransfers(activeWorkspaceId) : Promise.resolve([])]);
+            if (version !== refreshVersion.current) return;
             setItems(it); setAccounts(acc); setTransfers(tr); setError('');
         } catch (e) {
+            if (version !== refreshVersion.current) return;
             setItems(i => i ?? []);
             setError(/relation .*autotrack|does not exist|schema cache/i.test((e as Error).message) ? tx('AutoTrack needs the latest database update before it can be used.') : (e as Error).message);
         }
     }, [activeWorkspaceId]);
-    useEffect(() => { refresh(); }, [refresh]);
+    useEffect(() => {
+        const reload = () => { void refresh(); };
+        window.addEventListener(AUTOTRACK_ITEMS_CHANGED, reload);
+        reload();
+        return () => {
+            window.removeEventListener(AUTOTRACK_ITEMS_CHANGED, reload);
+            refreshVersion.current += 1;
+        };
+    }, [refresh]);
 
     // An import link (iPhone Shortcut) or a shared message opens Paste with the text filled in
     useEffect(() => {
@@ -420,7 +432,7 @@ function PasteSheet({ initial, fromLink, onClose, onDone }: { initial: string; f
         <div className="modal-overlay" onClick={e => { if (e.target === e.currentTarget && !busy) onClose(); }}>
             <Dialog labelledBy="at-paste-title" onClose={() => { if (!busy) onClose(); }} style={{ maxWidth: 480 }}>
                 <div className="modal-header"><h2 className="modal-title" id="at-paste-title">{fromLink ? tx('Add this message?') : tx('Paste a bank or wallet message')}</h2></div>
-                <p className="at-note">{tx('Read on this device. Only the transaction details and a short masked excerpt are saved, never the whole message. Security codes are never kept.')}</p>
+                <p className="at-note">{tx('Processed on this device. Eligible alerts may wait in an encrypted queue; recognised verification texts are discarded before queueing. Only transaction details and a short masked excerpt sync to Zaylo.')}</p>
                 {fromLink && <p className="at-note">{tx('Messages opened from a link always go to Needs Review.')}</p>}
                 <div className="form-group"><label className="form-label" htmlFor="at-text">{tx('Message')}</label>
                     <textarea id="at-text" className="form-input" rows={5} dir="auto" value={text} onChange={e => setText(e.target.value)} data-autofocus /></div>
